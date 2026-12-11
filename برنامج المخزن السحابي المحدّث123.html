@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>برنامج المخزن — النسخة السحابية</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#17202a;--muted:#667085;--line:#d9dee7;--brand:#0b6b4f;--brand2:#084c39;--danger:#b42318;--warn:#fff7e6;--ok:#eaf7f1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.6}
+header{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:22px 18px}
+.wrap{max-width:1180px;margin:auto}header .wrap{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(26px,4vw,38px)}header p{margin:2px 0 0;opacity:.92}
+main{max-width:1180px;margin:auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px;box-shadow:0 4px 18px rgba(16,24,40,.05)}
+h2{margin:0 0 12px;font-size:21px}h3{margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.stat{background:var(--ok);border:1px solid #c8e7da;border-radius:14px;padding:16px}.stat b{display:block;font-size:30px;color:var(--brand2)}
+label{display:block;font-size:14px;color:var(--muted);margin-bottom:4px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:74px;resize:vertical}input:focus,select:focus,textarea:focus{outline:3px solid rgba(11,107,79,.18);border-color:var(--brand)}
+button{border:0;border-radius:10px;padding:10px 15px;font:inherit;cursor:pointer;background:var(--brand);color:#fff}
+button:hover{filter:brightness(.96)}button.secondary{background:#eef2f6;color:var(--ink);border:1px solid var(--line)}button.danger{background:var(--danger)}button.small{padding:6px 10px;font-size:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.tabs button{background:#fff;color:var(--ink);border:1px solid var(--line)}.tabs button.active{background:var(--brand);color:#fff;border-color:var(--brand)}
+table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}th{background:#f8fafc}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;background:#eef2f6;font-size:13px}.badge.low{background:#fff1f0;color:var(--danger)}.badge.in{background:var(--ok);color:var(--brand2)}.badge.out{background:#fff1f0;color:var(--danger)}.badge.adjust{background:var(--warn)}
+.hint{color:var(--muted);font-size:14px}.warn{background:var(--warn);border:1px solid #e8b84b;border-radius:12px;padding:12px 14px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.hidden{display:none!important}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.check{display:flex;gap:8px;align-items:center;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:9px}.check input{width:auto}
+#loginView{max-width:460px;margin:7vh auto;padding:18px}
+html,body{max-width:100%;overflow-x:hidden}
+img,table,input,select,textarea,button{max-width:100%}
+@media (max-width:1024px){
+  body{font-size:15px;line-height:1.55}
+  header{padding:16px 12px}
+  header .wrap{display:block;text-align:center}
+  h1{font-size:28px;line-height:1.3}
+  header p{font-size:14px}
+  #who{margin:10px 0 8px}
+  main{padding:10px}
+  .card{padding:14px 12px;border-radius:14px;margin-bottom:12px}
+  h2{font-size:20px;line-height:1.4;text-align:center}
+  h3{font-size:17px;line-height:1.4}
+  .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tabs button{width:100%;min-height:48px;padding:9px 6px;font-size:15px;line-height:1.35;white-space:normal}
+  .grid,.checks{grid-template-columns:minmax(0,1fr);gap:10px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .stat{padding:12px 8px;text-align:center}.stat b{font-size:26px}
+  input,select,textarea{font-size:16px;padding:12px}
+  button{min-height:46px}
+  .actions{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+  .actions button{width:100%}
+  .tablewrap{overflow:visible!important;border:0;border-radius:0}
+  table{min-width:0!important;width:100%!important;display:block!important}
+  thead{display:none!important}
+  tbody{display:block}
+  tr{display:block;background:#fff;border:1px solid var(--line);border-radius:13px;padding:8px 11px;margin:0 0 10px}
+  td{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;width:100%;padding:7px 0;border-bottom:1px dashed var(--line);overflow-wrap:anywhere}
+  td:last-child{border-bottom:0}
+  td::before{content:attr(data-label);color:var(--muted);font-size:13px;font-weight:600;flex:0 0 38%;text-align:right}
+  td:not([data-label])::before,td[data-label=""]::before{display:none}
+  td .hint{display:block}
+  td{flex-wrap:wrap}
+  td button{flex:1 1 110px;margin:2px 0}
+  #loginView{margin:0 auto;padding:12px}
+}
+@media (max-width:380px){
+  .stats{grid-template-columns:minmax(0,1fr)}
+  .tabs{grid-template-columns:minmax(0,1fr)}
+  h1{font-size:25px}
+}
+@media print{header,.tabs,.actions,.noprint{display:none!important}body{background:#fff}main{padding:0}.card{box-shadow:none;border:0}table{min-width:0}}
+
+/* Mobile-first layout at every width: no horizontal scrolling, tables are stacked cards. */
+html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!important}
+body{font-size:16px}
+header{padding:16px 12px!important}
+header .wrap,main{width:100%!important;max-width:760px!important;margin-left:auto!important;margin-right:auto!important}
+header .wrap{display:block!important;text-align:center!important}
+h1{font-size:28px!important;line-height:1.35!important;text-align:center!important}
+h2{font-size:21px!important;line-height:1.4!important;text-align:center!important}
+h3{font-size:18px!important;line-height:1.4!important}
+main{padding:10px!important}
+.card{width:100%!important;padding:14px 12px!important;border-radius:14px!important;margin-bottom:12px!important}
+.tabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important}
+.tabs button{width:100%!important;min-height:50px!important;white-space:normal!important;font-size:15px!important}
+.grid,.checks{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+.stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+.stat{padding:12px 8px!important;text-align:center!important}
+input,select,textarea,button{max-width:100%!important;font-size:16px!important}
+input,select,textarea{width:100%!important;padding:12px!important}
+button{min-height:48px!important;white-space:normal!important}
+.actions{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+.actions button{width:100%!important}
+.tablewrap{width:100%!important;max-width:100%!important;overflow:visible!important;border:0!important}
+table{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;border-collapse:separate!important}
+thead{display:none!important}
+tbody{display:block!important;width:100%!important}
+tr{display:block!important;width:100%!important;background:#fff!important;border:1px solid var(--line)!important;border-radius:13px!important;padding:8px 11px!important;margin:0 0 10px!important}
+td{display:flex!important;flex-wrap:wrap!important;justify-content:space-between!important;align-items:flex-start!important;gap:8px 14px!important;width:100%!important;max-width:100%!important;padding:7px 0!important;border-bottom:1px dashed var(--line)!important;overflow-wrap:anywhere!important;word-break:break-word!important;text-align:right!important}
+td:last-child{border-bottom:0!important}
+td::before{content:attr(data-label)!important;color:var(--muted)!important;font-size:14px!important;font-weight:700!important;flex:0 0 38%!important;text-align:right!important}
+td:not([data-label])::before,td[data-label=""]::before{display:none!important}
+td button{flex:1 1 110px!important;margin:2px 0!important}
+#loginView{width:100%!important;max-width:520px!important;margin:0 auto!important;padding:12px!important}
+@media (max-width:380px){.stats,.tabs{grid-template-columns:minmax(0,1fr)!important}h1{font-size:25px!important}}
+</style>
+</head>
+<body>
+<div id="loginView" class="hidden">
+  <section class="card">
+    <h1 style="color:var(--brand2)">برنامج المخزن</h1>
+    <p class="hint">النسخة السحابية المتصلة بقاعدة بيانات Supabase مع المزامنة.</p>
+    <form id="loginForm">
+      <p><label for="loginUsername">البريد الإلكتروني</label><input id="loginUsername" type="email" autocomplete="username" value="shryfmjdy04@gmail.com" required></p>
+      <p><label for="loginPassword">كلمة السر</label><input id="loginPassword" type="password" autocomplete="current-password" required></p>
+      <button style="width:100%">دخول</button>
+    </form>
+    <p class="warn">سجّل الدخول بالبريد وكلمة السر اللي اتعملوا لك في Supabase. البيانات محفوظة سحابيًا ومتزامنة بين المدير وأمين المخزن.</p><p id="loginMsg" class="hint"></p>
+  </section>
+</div>
+
+<div id="appView" class="hidden">
+<header><div class="wrap">
+  <div><h1>برنامج المخزن</h1><p>الأصناف والكميات وكشف حركة كل صنف بالتاريخ — النسخة السحابية</p></div>
+  <div><div id="who"></div><button class="secondary small" id="logoutBtn">تسجيل الخروج</button></div>
+</div></header>
+<main>
+  <nav class="tabs noprint">
+    <button data-tab="dashboard" class="active">لوحة المتابعة</button>
+    <button data-tab="items">الأصناف</button>
+    <button data-tab="statement">كشف حركة صنف</button>
+    <button data-tab="users" id="usersTab">المستخدمون والصلاحيات</button>
+    <button data-tab="backup">النسخة الاحتياطية</button>
+  </nav>
+
+  <section id="tab-dashboard" class="tab card">
+    <h2>لوحة المتابعة</h2>
+    <div class="stats">
+      <div class="stat"><span>عدد الأصناف</span><b id="statItems">0</b></div>
+      <div class="stat"><span>أصناف وصلت لحد التنبيه</span><b id="statLow">0</b></div>
+      <div class="stat"><span>إجمالي الحركات</span><b id="statMovements">0</b></div>
+      <div class="stat"><span>حركات اليوم</span><b id="statToday">0</b></div>
+    </div>
+    <h3>أصناف تحتاج انتباه</h3>
+    <div id="lowList" class="hint">لا توجد أصناف عند حد التنبيه.</div>
+  </section>
+
+  <section id="tab-items" class="tab card hidden">
+    <h2>الأصناف والوحدات والكميات</h2>
+    <form id="itemForm" class="noprint">
+      <input type="hidden" id="itemId">
+      <div class="grid">
+        <div><label for="itemCode">كود الصنف</label><input id="itemCode" placeholder="مثال: 1001"></div>
+        <div><label for="itemName">اسم الصنف *</label><input id="itemName" required placeholder="اسم الصنف"></div>
+        <div><label for="itemUnit">الوحدة *</label><input id="itemUnit" list="units" required placeholder="قطعة، كرتون، كجم...">
+          <datalist id="units"><option value="قطعة"><option value="كرتون"><option value="علبة"><option value="كجم"><option value="جرام"><option value="لتر"><option value="متر"><option value="رول"><option value="كيس"></datalist></div>
+        <div><label for="itemOpening">كمية افتتاحية عند الإنشاء</label><input id="itemOpening" type="number" min="0" step="any" value="0"></div>
+        <div><label for="itemMin">حد التنبيه للكمية</label><input id="itemMin" type="number" min="0" step="any" value="0"></div>
+        <div><label for="itemNote">ملاحظة</label><input id="itemNote" placeholder="اختياري"></div>
+      </div>
+      <div class="actions"><button id="saveItemBtn">حفظ الصنف</button><button type="button" class="secondary" id="clearItemBtn">إلغاء التعديل</button></div>
+    </form>
+    <hr>
+    <p class="noprint"><label for="itemSearch">بحث بالاسم أو الكود</label><input id="itemSearch" placeholder="اكتب للبحث..."></p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>الكود</th><th>الصنف</th><th>الوحدة</th><th>الكمية الحالية</th><th>حد التنبيه</th><th>الحالة</th><th class="noprint">إجراءات</th></tr></thead>
+      <tbody id="itemsBody"></tbody>
+    </table></div>
+  </section>
+
+  <section id="tab-statement" class="tab card hidden">
+    <h2>كشف حركة صنف</h2>
+    <form id="movementForm" class="noprint">
+      <h3>تسجيل حركة جديدة</h3>
+      <div class="grid">
+        <div><label for="moveItem">الصنف *</label><select id="moveItem" required></select></div>
+        <div><label for="moveDate">التاريخ *</label><input id="moveDate" type="date" required></div>
+        <div><label for="moveType">نوع الحركة *</label><select id="moveType">
+          <option value="in">إضافة إلى المخزن</option><option value="out">صرف من المخزن</option><option value="adjust">تسوية (+ زيادة / − نقص)</option>
+        </select></div>
+        <div><label for="moveQty">الكمية *</label><input id="moveQty" type="number" step="any" required placeholder="للتسوية اكتب رقمًا موجبًا أو سالبًا"></div>
+        <div><label for="moveRef">رقم المستند / المرجع</label><input id="moveRef" placeholder="اختياري"></div>
+        <div><label for="moveNote">ملاحظة</label><input id="moveNote" placeholder="سبب الحركة أو أي تفاصيل"></div>
+      </div>
+      <div class="actions"><button>حفظ الحركة</button></div>
+      <p class="hint">لن يسمح البرنامج بصرف كمية أكبر من الرصيد الحالي.</p>
+    </form>
+    <hr>
+    <div class="grid noprint">
+      <div><label for="statementItem">اختر الصنف لعرض كشف حركته</label><select id="statementItem"></select></div>
+      <div><label for="fromDate">من تاريخ</label><input id="fromDate" type="date"></div>
+      <div><label for="toDate">إلى تاريخ</label><input id="toDate" type="date"></div>
+    </div>
+    <h3 id="statementTitle">كشف الحركة</h3>
+    <div class="tablewrap"><table>
+      <thead><tr><th>التاريخ</th><th>الحركة</th><th>الكمية</th><th>الرصيد بعد الحركة</th><th>المرجع</th><th>ملاحظة</th><th>المستخدم</th><th class="noprint">إجراء</th></tr></thead>
+      <tbody id="statementBody"></tbody>
+    </table></div>
+    <div class="actions noprint">
+      <button type="button" class="secondary" onclick="window.print()">طباعة الكشف</button>
+      <button type="button" class="secondary" id="exportStatementBtn">تصدير الكشف CSV</button>
+    </div>
+  </section>
+
+  <section id="tab-users" class="tab card hidden">
+    <h2>المستخدمون والصلاحيات</h2>
+    <p class="hint">حسابات الدخول نفسها بتتعمل من لوحة Supabase في Authentication &gt; Users، وبعدها المدير يفعّل كل مستخدم ويحدد صلاحياته من هنا.</p>
+    <form id="userForm">
+      <input type="hidden" id="userId">
+      <div class="grid">
+        <div><label for="userName">الاسم *</label><input id="userName" required></div>
+        <div><label for="userUsername">اسم المستخدم *</label><input id="userUsername" required autocomplete="off"></div>
+        <div><label for="userPassword">كلمة السر</label><input id="userPassword" type="text" autocomplete="new-password" placeholder="مطلوبة للمستخدم الجديد"></div>
+        <div><label for="userActive">الحالة</label><select id="userActive"><option value="1">مفعّل</option><option value="0">موقوف</option></select></div>
+      </div>
+      <h3>الصلاحيات</h3>
+      <div class="checks" id="permissionChecks"></div>
+      <div class="actions"><button>حفظ المستخدم</button><button type="button" class="secondary" id="clearUserBtn">إلغاء التعديل</button></div>
+    </form>
+    <hr>
+    <div class="tablewrap"><table>
+      <thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>النوع</th><th>الحالة</th><th>الصلاحيات</th><th>إجراءات</th></tr></thead>
+      <tbody id="usersBody"></tbody>
+    </table></div>
+  </section>
+
+  <section id="tab-backup" class="tab card hidden">
+    <h2>النسخة الاحتياطية والتصدير</h2>
+    <p class="hint">البيانات محفوظة في قاعدة بيانات Supabase السحابية ومتزامنة بين الأجهزة. التصدير من هنا للمراجعة والأرشفة.</p>
+    <div class="actions">
+      <button id="exportJsonBtn">تنزيل نسخة احتياطية JSON</button>
+      <button class="secondary" id="exportItemsBtn">تصدير الأصناف CSV</button>
+      <button class="secondary" id="exportMovementsBtn">تصدير كل الحركات CSV</button>
+    </div>
+    <h3>استيراد نسخة احتياطية</h3>
+    <p class="hint">المدير فقط. الاستيراد يستبدل البيانات الحالية في هذا المتصفح.</p>
+    <input type="file" id="importFile" accept="application/json,.json">
+    <h3>إعادة ضبط البيانات التجريبية</h3>
+    <button class="danger" id="resetDemoBtn">حذف البيانات الحالية وإرجاع التجريبي</button>
+  </section>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const $=id=>document.getElementById(id);
+const PERMISSIONS={
+  viewItems:'عرض الأصناف والكميات',
+  manageItems:'إضافة وتعديل الأصناف',
+  deleteItems:'حذف الأصناف',
+  moveIn:'تسجيل إضافة للمخزن',
+  moveOut:'تسجيل صرف من المخزن',
+  moveAdjust:'تسجيل تسوية',
+  viewMovements:'عرض كشف الحركة',
+  deleteMovements:'حذف حركة',
+  exportData:'تصدير البيانات'
+};
+const allPermissions=()=>Object.fromEntries(Object.keys(PERMISSIONS).map(k=>[k,true]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const today=()=>new Date().toISOString().slice(0,10);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtQty=n=>new Intl.NumberFormat('ar-SA-u-nu-latn',{maximumFractionDigits:3}).format(Number(n)||0);
+const fmtDate=s=>{if(!s)return'—';const[y,m,d]=s.split('-').map(Number);return new Intl.DateTimeFormat('ar-SA-u-nu-latn',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(Date.UTC(y,m-1,d)));};
+
+const SUPABASE_URL='https://mmydtfieinqqpsnibdgs.supabase.co';
+const SUPABASE_KEY='sb_publishable_SMrSfCDhUec2Pi03yPHhhQ_BHrLziYe';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let state={users:[],items:[],movements:[]};
+let currentUser=null;
+let realtimeChannel=null;
+function mapProfile(p){return {id:p.id,name:p.name,username:p.username,isAdmin:!!p.is_admin,active:!!p.active,permissions:p.permissions||{}};}
+function mapItem(i){return {id:i.id,code:i.code,name:i.name,unit:i.unit,minQty:Number(i.min_qty)||0,note:i.note||''};}
+function mapMovement(m){return {id:m.id,itemId:m.item_id,date:m.movement_date,type:m.type,qty:Number(m.qty),delta:Number(m.delta),ref:m.ref||'',note:m.note||'',userId:m.created_by,userName:m.user_name||'',createdAt:Date.parse(m.created_at)||0};}
+async function loadData(){
+  const [profiles,items,movements]=await Promise.all([
+    sb.from('profiles').select('*').order('created_at'),
+    sb.from('items').select('*').order('name'),
+    sb.from('movements').select('*').order('movement_date').order('created_at')
+  ]);
+  for(const r of [profiles,items,movements]) if(r.error) throw r.error;
+  state={users:(profiles.data||[]).map(mapProfile),items:(items.data||[]).map(mapItem),movements:(movements.data||[]).map(mapMovement)};
+  const names=Object.fromEntries(state.users.map(u=>[u.id,u.name]));
+  state.movements.forEach(m=>{if(!m.userName)m.userName=names[m.userId]||'—';});
+  if(currentUser){const me=state.users.find(u=>u.id===currentUser.id);if(me)currentUser=me;}
+}
+async function refresh(){try{await loadData();showApp();}catch(e){console.error(e);}}
+function subscribeRealtime(){
+  if(realtimeChannel)return;
+  let timer=null;const later=()=>{clearTimeout(timer);timer=setTimeout(refresh,400);};
+  realtimeChannel=sb.channel('warehouse-sync')
+    .on('postgres_changes',{event:'*',schema:'public',table:'items'},later)
+    .on('postgres_changes',{event:'*',schema:'public',table:'movements'},later)
+    .on('postgres_changes',{event:'*',schema:'public',table:'profiles'},later)
+    .subscribe();
+}
+async function enterApp(userId){
+  await loadData();
+  const me=state.users.find(u=>u.id===userId);
+  if(!me){await sb.auth.signOut();throw new Error('الحساب موجود لكن ملف المستخدم لسه ما اتفعّلش. اطلب من المدير تفعيله.');}
+  if(!me.active){await sb.auth.signOut();throw new Error('الحساب موقوف. اطلب من المدير تفعيله من صفحة المستخدمين والصلاحيات.');}
+  currentUser=me;subscribeRealtime();showApp();
+}
+function save(){}
+function can(p){return !!currentUser&&(currentUser.isAdmin||!!currentUser.permissions?.[p]);}
+function itemById(id){return state.items.find(i=>i.id===id);}
+function qtyOf(itemId){return state.movements.filter(m=>m.itemId===itemId).reduce((s,m)=>s+(Number(m.delta)||0),0);}
+function sortedMovements(itemId){
+  return state.movements.filter(m=>!itemId||m.itemId===itemId)
+    .slice().sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||0)-(b.createdAt||0));
+}
+function typeLabel(t){return {in:'إضافة',out:'صرف',adjust:'تسوية'}[t]||t;}
+
+function showApp(){
+  $('loginView').classList.toggle('hidden',!!currentUser);
+  $('appView').classList.toggle('hidden',!currentUser);
+  if(!currentUser)return;
+  $('who').innerHTML=`<strong>${esc(currentUser.name)}</strong> <span class="badge">${currentUser.isAdmin?'المدير الرئيسي':'مستخدم'}</span>`;
+  $('usersTab').classList.toggle('hidden',!currentUser.isAdmin);
+  $('itemForm').classList.toggle('hidden',!can('manageItems'));
+  $('movementForm').classList.toggle('hidden',!(can('moveIn')||can('moveOut')||can('moveAdjust')));
+  renderAll();
+}
+function renderAll(){renderDashboard();renderItems();renderItemSelects();renderStatement();renderUsers();}
+function renderDashboard(){
+  const low=state.items.filter(i=>Number(i.minQty)>0&&qtyOf(i.id)<=Number(i.minQty));
+  $('statItems').textContent=state.items.length;
+  $('statLow').textContent=low.length;
+  $('statMovements').textContent=state.movements.length;
+  $('statToday').textContent=state.movements.filter(m=>m.date===today()).length;
+  $('lowList').innerHTML=low.length?low.map(i=>`<div>${esc(i.name)} — الرصيد <strong>${fmtQty(qtyOf(i.id))} ${esc(i.unit)}</strong> وحد التنبيه ${fmtQty(i.minQty)}</div>`).join(''):'لا توجد أصناف عند حد التنبيه.';
+}
+function renderItems(){
+  const q=($('itemSearch').value||'').trim().toLowerCase();
+  const rows=state.items.filter(i=>!q||i.name.toLowerCase().includes(q)||String(i.code||'').toLowerCase().includes(q));
+  $('itemsBody').innerHTML=rows.length?rows.map(i=>{
+    const qty=qtyOf(i.id), low=Number(i.minQty)>0&&qty<=Number(i.minQty);
+    return `<tr>
+      <td data-label="الكود">${esc(i.code||'—')}</td><td data-label="الصنف"><strong>${esc(i.name)}</strong>${i.note?`<div class="hint">${esc(i.note)}</div>`:''}</td>
+      <td data-label="الوحدة">${esc(i.unit)}</td><td data-label="الكمية الحالية"><strong>${fmtQty(qty)}</strong></td><td data-label="حد التنبيه">${fmtQty(i.minQty||0)}</td>
+      <td data-label="الحالة">${low?'<span class="badge low">عند حد التنبيه</span>':'<span class="badge in">متوفر</span>'}</td>
+      <td data-label="إجراءات" class="noprint">
+        <button class="small secondary" onclick="openStatement('${i.id}')">كشف الحركة</button>
+        ${can('manageItems')?`<button class="small secondary" onclick="editItem('${i.id}')">تعديل</button>`:''}
+        ${can('deleteItems')?`<button class="small danger" onclick="deleteItem('${i.id}')">حذف</button>`:''}
+      </td></tr>`;
+  }).join(''):'<tr><td colspan="7">لا توجد أصناف مطابقة.</td></tr>';
+}
+function renderItemSelects(){
+  const options=state.items.map(i=>`<option value="${i.id}">${esc(i.code?i.code+' — ':'')}${esc(i.name)} (${fmtQty(qtyOf(i.id))} ${esc(i.unit)})</option>`).join('');
+  const moveVal=$('moveItem').value, stVal=$('statementItem').value;
+  $('moveItem').innerHTML=options||'<option value="">لا توجد أصناف</option>';
+  $('statementItem').innerHTML=options||'<option value="">لا توجد أصناف</option>';
+  if(itemById(moveVal))$('moveItem').value=moveVal;
+  if(itemById(stVal))$('statementItem').value=stVal;
+  if(!$('moveDate').value)$('moveDate').value=today();
+}
+function openStatement(itemId){
+  switchTab('statement');$('statementItem').value=itemId;$('moveItem').value=itemId;renderStatement();
+}
+function renderStatement(){
+  const item=itemById($('statementItem').value);
+  if(!item){$('statementTitle').textContent='كشف الحركة';$('statementBody').innerHTML='<tr><td colspan="8">اختر صنفًا أولًا.</td></tr>';return;}
+  $('statementTitle').textContent=`كشف حركة: ${item.name} — الرصيد الحالي ${fmtQty(qtyOf(item.id))} ${item.unit}`;
+  if(!can('viewMovements')){$('statementBody').innerHTML='<tr><td colspan="8">ليس لديك صلاحية عرض كشف الحركة.</td></tr>';return;}
+  const from=$('fromDate').value,to=$('toDate').value;
+  let balance=0;const rows=[];
+  for(const m of sortedMovements(item.id)){
+    balance+=Number(m.delta)||0;
+    if(from&&m.date<from)continue;
+    if(to&&m.date>to)continue;
+    rows.push(`<tr>
+      <td data-label="التاريخ">${fmtDate(m.date)}</td>
+      <td data-label="الحركة"><span class="badge ${m.type}">${typeLabel(m.type)}</span></td>
+      <td data-label="الكمية">${m.delta>0?'+':''}${fmtQty(m.delta)} ${esc(item.unit)}</td>
+      <td data-label="الرصيد بعد الحركة"><strong>${fmtQty(balance)} ${esc(item.unit)}</strong></td>
+      <td data-label="المرجع">${esc(m.ref||'—')}</td><td data-label="ملاحظة">${esc(m.note||'—')}</td><td data-label="المستخدم">${esc(m.userName||'—')}</td>
+      <td data-label="إجراء" class="noprint">${can('deleteMovements')?`<button class="small danger" onclick="deleteMovement('${m.id}')">حذف</button>`:''}</td>
+    </tr>`);
+  }
+  $('statementBody').innerHTML=rows.length?rows.join(''):'<tr><td colspan="8">لا توجد حركات في الفترة المختارة.</td></tr>';
+}
+</script>
+<script>
+function renderPermissionChecks(selected={}){
+  $('permissionChecks').innerHTML=Object.entries(PERMISSIONS).map(([key,label])=>
+    `<label class="check"><input type="checkbox" class="permCheck" value="${key}" ${selected[key]?'checked':''}> ${label}</label>`).join('');
+}
+function renderUsers(){
+  if(!currentUser?.isAdmin)return;
+  $('usersBody').innerHTML=state.users.map(u=>{
+    const perms=u.isAdmin?'كل الصلاحيات':Object.entries(PERMISSIONS).filter(([k])=>u.permissions?.[k]).map(([,v])=>v).join('، ')||'لا توجد صلاحيات';
+    return `<tr><td data-label="الاسم"><strong>${esc(u.name)}</strong></td><td data-label="اسم المستخدم">${esc(u.username)}</td>
+      <td data-label="النوع">${u.isAdmin?'المدير الرئيسي':'مستخدم'}</td><td data-label="الحالة">${u.active?'مفعّل':'موقوف'}</td><td data-label="الصلاحيات">${esc(perms)}</td>
+      <td data-label="إجراءات"><button class="small secondary" onclick="editUser('${u.id}')">تعديل</button>
+      ${u.isAdmin?'':`<button class="small danger" onclick="deleteUser('${u.id}')">حذف</button>`}</td></tr>`;
+  }).join('');
+}
+function clearItemForm(){$('itemForm').reset();$('itemId').value='';$('itemOpening').value=0;$('itemMin').value=0;$('itemOpening').disabled=false;}
+function editItem(id){
+  const i=itemById(id);if(!i)return;
+  $('itemId').value=i.id;$('itemCode').value=i.code||'';$('itemName').value=i.name;$('itemUnit').value=i.unit;
+  $('itemMin').value=i.minQty||0;$('itemNote').value=i.note||'';$('itemOpening').value=0;$('itemOpening').disabled=true;
+  switchTab('items');window.scrollTo({top:0,behavior:'smooth'});
+}
+async function deleteItem(id){
+  const i=itemById(id);if(!i)return;
+  const count=state.movements.filter(m=>m.itemId===id).length;
+  if(!confirm(`حذف الصنف "${i.name}"${count?` وكل حركاته (${count})`:''}؟ لا يمكن التراجع.`))return;
+  if(count){const r=await sb.from('movements').delete().eq('item_id',id);if(r.error)return alert('تعذر حذف حركات الصنف: '+r.error.message);}
+  const r=await sb.from('items').delete().eq('id',id);
+  if(r.error)return alert('تعذر حذف الصنف: '+r.error.message);
+  await refresh();
+}
+async function deleteMovement(id){
+  const m=state.movements.find(x=>x.id===id);if(!m)return;
+  if(!confirm('حذف هذه الحركة؟ سيتغير رصيد الصنف.'))return;
+  const r=await sb.from('movements').delete().eq('id',id);
+  if(r.error)return alert('تعذر حذف الحركة: '+r.error.message);
+  await refresh();
+}
+function clearUserForm(){$('userForm').reset();$('userId').value='';renderPermissionChecks({viewItems:true,viewMovements:true});}
+function editUser(id){
+  const u=state.users.find(x=>x.id===id);if(!u)return;
+  $('userId').value=u.id;$('userName').value=u.name;$('userUsername').value=u.username;
+  $('userPassword').value='';$('userPassword').placeholder='اتركها فارغة للإبقاء على كلمة السر الحالية';
+  $('userActive').value=u.active?'1':'0';renderPermissionChecks(u.permissions||{});
+  switchTab('users');window.scrollTo({top:0,behavior:'smooth'});
+}
+async function deleteUser(id){
+  const u=state.users.find(x=>x.id===id);if(!u||u.isAdmin)return;
+  if(!confirm(`حذف ملف المستخدم "${u.name}" وصلاحياته؟ حساب الدخول نفسه يتحذف من لوحة Supabase.`))return;
+  const r=await sb.from('profiles').delete().eq('id',id);
+  if(r.error)return alert('تعذر الحذف: '+r.error.message);
+  await refresh();
+}
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach(el=>el.classList.add('hidden'));
+  $('tab-'+name).classList.remove('hidden');
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+}
+function download(filename,content,type='text/plain;charset=utf-8'){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([content],{type}));a.download=filename;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+const csvCell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+function toCsv(rows){return '\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\n');}
+
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+$('loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('loginMsg').textContent='جاري تسجيل الدخول...';
+  const email=$('loginUsername').value.trim(),password=$('loginPassword').value;
+  const {data,error}=await sb.auth.signInWithPassword({email,password});
+  if(error){$('loginMsg').textContent='';return alert('البريد أو كلمة السر غير صحيحة.');}
+  try{await enterApp(data.user.id);$('loginMsg').textContent='';}
+  catch(err){$('loginMsg').textContent='';alert(err.message||'تعذر الدخول. تأكد إن جداول قاعدة البيانات اتعملت والحساب مفعّل.');}
+});
+$('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();currentUser=null;showApp();});
+$('itemSearch').addEventListener('input',renderItems);
+$('clearItemBtn').addEventListener('click',clearItemForm);
+$('clearUserBtn').addEventListener('click',clearUserForm);
+['statementItem','fromDate','toDate'].forEach(id=>$(id).addEventListener('change',renderStatement));
+
+$('itemForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!can('manageItems'))return alert('ليس لديك صلاحية إدارة الأصناف.');
+  const id=$('itemId').value,name=$('itemName').value.trim(),unit=$('itemUnit').value.trim();
+  let code=$('itemCode').value.trim();
+  if(!code)code='ITM-'+Date.now().toString(36).toUpperCase();
+  if(state.items.some(i=>i.id!==id&&String(i.code||'')===code))return alert('كود الصنف مستخدم بالفعل.');
+  const payload={code,name,unit,min_qty:Number($('itemMin').value)||0,note:$('itemNote').value.trim(),updated_at:new Date().toISOString()};
+  let itemId=id;
+  if(id){
+    const r=await sb.from('items').update(payload).eq('id',id);
+    if(r.error)return alert('تعذر حفظ الصنف: '+r.error.message);
+  }else{
+    const r=await sb.from('items').insert({...payload,created_by:currentUser.id}).select().single();
+    if(r.error)return alert('تعذر حفظ الصنف: '+r.error.message);
+    itemId=r.data.id;
+    const opening=Number($('itemOpening').value)||0;
+    if(opening>0){
+      const m=await sb.from('movements').insert({item_id:itemId,movement_date:today(),type:'in',qty:opening,delta:opening,ref:'افتتاحي',note:'رصيد افتتاحي',created_by:currentUser.id,user_name:currentUser.name});
+      if(m.error)alert('اتحفظ الصنف لكن تعذر تسجيل الرصيد الافتتاحي: '+m.error.message);
+    }
+  }
+  clearItemForm();await refresh();alert('تم حفظ الصنف في قاعدة البيانات.');
+});
+
+$('movementForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const item=itemById($('moveItem').value),type=$('moveType').value,qty=Number($('moveQty').value),date=$('moveDate').value;
+  if(!item||!date||!Number.isFinite(qty)||qty===0)return alert('أدخل الصنف والتاريخ وكمية صحيحة غير صفرية.');
+  const permission={in:'moveIn',out:'moveOut',adjust:'moveAdjust'}[type];
+  if(!can(permission))return alert('ليس لديك صلاحية تسجيل هذا النوع من الحركة.');
+  if(type!=='adjust'&&qty<0)return alert('كمية الإضافة أو الصرف يجب أن تكون موجبة.');
+  const delta=type==='in'?qty:type==='out'?-qty:qty;
+  if(qtyOf(item.id)+delta<0)return alert('الكمية أكبر من الرصيد الحالي، ولا يمكن أن يصبح الرصيد سالبًا.');
+  const r=await sb.from('movements').insert({item_id:item.id,movement_date:date,type,qty:Math.abs(qty),delta,
+    ref:$('moveRef').value.trim(),note:$('moveNote').value.trim(),created_by:currentUser.id,user_name:currentUser.name});
+  if(r.error)return alert('تعذر حفظ الحركة: '+r.error.message);
+  $('statementItem').value=item.id;$('moveQty').value='';$('moveRef').value='';$('moveNote').value='';
+  await refresh();$('statementItem').value=item.id;renderStatement();alert('تم حفظ الحركة وتزامنت مع قاعدة البيانات.');
+});
+
+$('userForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!currentUser?.isAdmin)return alert('المدير الرئيسي فقط يقدر يدير المستخدمين.');
+  const id=$('userId').value;
+  if(!id)return alert('اعمل حساب الدخول الأول من لوحة Supabase في Authentication > Users، وبعدها هيظهر هنا للتفعيل وتحديد الصلاحيات.');
+  const u=state.users.find(x=>x.id===id);if(!u)return;
+  const permissions={};document.querySelectorAll('.permCheck').forEach(c=>permissions[c.value]=c.checked);
+  const r=await sb.from('profiles').update({name:$('userName').value.trim(),active:$('userActive').value==='1',
+    permissions:u.isAdmin?allPermissions():permissions}).eq('id',id);
+  if(r.error)return alert('تعذر حفظ المستخدم: '+r.error.message);
+  clearUserForm();await refresh();alert('تم حفظ المستخدم وصلاحياته.');
+});
+
+$('exportJsonBtn').addEventListener('click',()=>{
+  if(!can('exportData'))return alert('ليس لديك صلاحية تصدير البيانات.');
+  download('warehouse-backup.json',JSON.stringify(state,null,2),'application/json;charset=utf-8');
+});
+$('exportItemsBtn').addEventListener('click',()=>{
+  if(!can('exportData'))return alert('ليس لديك صلاحية تصدير البيانات.');
+  download('warehouse-items.csv',toCsv([['الكود','الصنف','الوحدة','الكمية الحالية','حد التنبيه','ملاحظة'],
+    ...state.items.map(i=>[i.code||'',i.name,i.unit,qtyOf(i.id),i.minQty||0,i.note||''])]),'text/csv;charset=utf-8');
+});
+function movementRows(itemId){
+  const rows=[['التاريخ','الكود','الصنف','الوحدة','الحركة','الكمية','الرصيد بعد الحركة','المرجع','ملاحظة','المستخدم']];
+  const balances={};
+  for(const m of sortedMovements(itemId)){
+    const item=itemById(m.itemId);if(!item)continue;
+    balances[m.itemId]=(balances[m.itemId]||0)+(Number(m.delta)||0);
+    rows.push([m.date,item.code||'',item.name,item.unit,typeLabel(m.type),m.delta,balances[m.itemId],m.ref||'',m.note||'',m.userName||'']);
+  }
+  return rows;
+}
+$('exportMovementsBtn').addEventListener('click',()=>{
+  if(!can('exportData'))return alert('ليس لديك صلاحية تصدير البيانات.');
+  download('warehouse-movements.csv',toCsv(movementRows()),'text/csv;charset=utf-8');
+});
+$('exportStatementBtn').addEventListener('click',()=>{
+  if(!can('exportData'))return alert('ليس لديك صلاحية تصدير البيانات.');
+  const item=itemById($('statementItem').value);if(!item)return;
+  download('movement-'+(item.code||item.id)+'.csv',toCsv(movementRows(item.id)),'text/csv;charset=utf-8');
+});
+renderPermissionChecks({viewItems:true,viewMovements:true});
+$('userPassword').closest('div').classList.add('hidden');
+$('importFile').classList.add('hidden');
+$('resetDemoBtn').classList.add('hidden');
+document.querySelectorAll('#tab-backup h3').forEach(h=>h.classList.add('hidden'));
+showApp();
+(async()=>{const {data}=await sb.auth.getSession();if(data.session){try{await enterApp(data.session.user.id);}catch(e){console.error(e);showApp();}}})();
+</script>
+</body>
+</html>
